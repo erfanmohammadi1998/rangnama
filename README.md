@@ -22,6 +22,32 @@
 
 ---
 
+## Quick preview: recolor a sample without downloading models
+
+Want to see an output before setting up the full app? This preview uses the included bedroom photo and its **precomputed wall mask**. It tests color blending only, not automatic wall detection. No GPU, AI model weights, API key, or web server is required. The dependency install needs internet access; the recoloring step runs locally.
+
+From the repository root, open a terminal. **Windows (PowerShell):**
+
+```powershell
+cd backend
+python -m venv .preview-venv
+.\.preview-venv\Scripts\python.exe -m pip install "pillow>=10.4" "numpy>=1.26" "opencv-contrib-python-headless>=4.9" "scipy>=1.11"
+.\.preview-venv\Scripts\python.exe -c "import numpy as np; from PIL import Image; from app.recolor import recolor_walls; image = Image.open('../frontend/scenes/bedroom.jpg').convert('RGB'); mask = np.asarray(Image.open('../frontend/scenes/bedroom.mask.png').convert('L').resize(image.size), dtype=np.float32) / 255.0; recolor_walls(image, mask, '#35566B', refine=False).save('rangnama-preview.jpg')"
+```
+
+**Linux / macOS:**
+
+```bash
+cd backend
+python3 -m venv .preview-venv
+.preview-venv/bin/python -m pip install "pillow>=10.4" "numpy>=1.26" "opencv-contrib-python-headless>=4.9" "scipy>=1.11"
+.preview-venv/bin/python -c "import numpy as np; from PIL import Image; from app.recolor import recolor_walls; image = Image.open('../frontend/scenes/bedroom.jpg').convert('RGB'); mask = np.asarray(Image.open('../frontend/scenes/bedroom.mask.png').convert('L').resize(image.size), dtype=np.float32) / 255.0; recolor_walls(image, mask, '#35566B', refine=False).save('rangnama-preview.jpg')"
+```
+
+Open `backend/rangnama-preview.jpg` from the repository root and compare it with the [original bedroom photo](frontend/scenes/bedroom.jpg). The preview saves to this filename each time. To use your own photo with automatic surface detection, follow [Getting started](#-getting-started).
+
+---
+
 ## 📌 Overview
 
 Most paint visualizers either use cartoon-like rooms or pour a flat color over the wall, which wipes out the real lighting and makes the result unconvincing. Customers end up choosing paint from tiny swatches and **guessing**.
